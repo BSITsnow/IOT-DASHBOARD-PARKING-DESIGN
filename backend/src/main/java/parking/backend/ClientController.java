@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,10 +20,13 @@ public class ClientController {
 
     private final FrameController frames;
     private final SlotEventRepository events;
+    private final int totalSlots;
 
-    public ClientController(FrameController frames, SlotEventRepository events) {
+    public ClientController(FrameController frames, SlotEventRepository events,
+                            @Value("${parking.total-slots:2}") int totalSlots) {
         this.frames = frames;
         this.events = events;
+        this.totalSlots = totalSlots;
     }
 
     @GetMapping("/status")
@@ -33,23 +37,25 @@ public class ClientController {
 
         if (!live) {                                                    // sensors silent: show the last known state
             List<SlotEvent> latest = events.findLatestPerSlot();
-            current = new boolean[latest.size()];
+            current = new boolean[totalSlots];
             for (int i = 0; i < latest.size(); i++) {
-                current[i] = latest.get(i).isOccupied();
-                Instant at = latest.get(i).getRecordedAt();
-                if (updated == null || at.isAfter(updated)) updated = at;
+                int slotIndex = latest.get(i).getSlotNumber() - 1;
+                if (slotIndex >= 0 && slotIndex < totalSlots) {
+                    current[slotIndex] = latest.get(i).isOccupied();
+                    Instant at = latest.get(i).getRecordedAt();
+                    if (updated == null || at.isAfter(updated)) updated = at;
+                }
             }
         }
 
         List<SlotView> slots = new ArrayList<>();
         int occupied = 0;
-        for (int i = 0; i < current.length; i++) {
+        for (int i = 0; i < totalSlots; i++) {
             slots.add(new SlotView("P" + (i + 1), current[i]));
             if (current[i]) occupied++;
         }
-        int total = current.length;
-        int percent = total == 0 ? 0 : (int) Math.round(occupied * 100.0 / total);
-        return new StatusView(live, total, occupied, total - occupied, percent,
+        int percent = totalSlots == 0 ? 0 : (int) Math.round(occupied * 100.0 / totalSlots);
+        return new StatusView(live, totalSlots, occupied, totalSlots - occupied, percent,
                 updated == null ? null : updated.toString(), slots);
     }
 }

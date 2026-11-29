@@ -38,14 +38,17 @@ public class AdminController {
     private final SlotEventRepository events;
     private final ParkingSessionRepository sessions;
     private final ZoneId zone;
+    private final int totalSlots;
 
     public AdminController(AppUserRepository users, LoginLogRepository logins, SlotEventRepository events,
-                           ParkingSessionRepository sessions, @Value("${parking.timezone:}") String timezone) {
+                           ParkingSessionRepository sessions, @Value("${parking.timezone:}") String timezone,
+                           @Value("${parking.total-slots:2}") int totalSlots) {
         this.users = users;
         this.logins = logins;
         this.events = events;
         this.sessions = sessions;
         this.zone = timezone == null || timezone.isBlank() ? ZoneId.systemDefault() : ZoneId.of(timezone);
+        this.totalSlots = totalSlots;
     }
 
     // ---------- analyzed data ----------
@@ -56,7 +59,7 @@ public class AdminController {
         List<Analytics.Ev> all = events.findAllByOrderByRecordedAtAsc().stream()
                 .map(e -> new Analytics.Ev(e.getSlotNumber(), e.isOccupied(), e.getRecordedAt()))
                 .toList();
-        return Analytics.compute(all, Instant.now(), window, zone);
+        return Analytics.compute(all, Instant.now(), window, zone, totalSlots);
     }
 
     @GetMapping("/sessions")

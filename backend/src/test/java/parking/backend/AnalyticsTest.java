@@ -21,8 +21,8 @@ class AnalyticsTest {
 
     @Test
     void emptyDataGivesZeros() {
-        Analytics.Result r = Analytics.compute(List.of(), NOW, 7, UTC);
-        assertEquals(0, r.summary().slotsSeen());
+        Analytics.Result r = Analytics.compute(List.of(), NOW, 7, UTC, 2);
+        assertEquals(2, r.summary().slotsSeen());
         assertEquals(24, r.hourly().size());
         assertNull(r.summary().peakHour());
     }
@@ -38,7 +38,7 @@ class AnalyticsTest {
                 ev(1, true,  "2026-11-15T09:30:00Z"),   // duplicate status, must be ignored
                 ev(1, false, "2026-11-15T10:00:00Z"),
                 ev(1, true,  "2026-11-15T11:00:00Z"));
-        Analytics.Result r = Analytics.compute(events, NOW, 7, UTC);
+        Analytics.Result r = Analytics.compute(events, NOW, 7, UTC, 2);
 
         Analytics.SlotStats p1 = r.slots().get(0);
         assertEquals("P1", p1.slot());
@@ -66,12 +66,12 @@ class AnalyticsTest {
                 ev(1, false, "2026-11-15T08:00:00Z"),
                 ev(1, true,  "2026-11-15T09:00:00Z"),
                 ev(1, false, "2026-11-15T10:00:00Z"));
-        Analytics.Result utc = Analytics.compute(events, NOW, 7, UTC);
+        Analytics.Result utc = Analytics.compute(events, NOW, 7, UTC, 2);
         assertEquals(100.0, utc.hourly().get(9).occupancyPct());
         assertEquals(0.0, utc.hourly().get(8).occupancyPct());
         assertEquals(Integer.valueOf(9), utc.summary().peakHour());
 
-        Analytics.Result manila = Analytics.compute(events, NOW, 7, ZoneId.of("Asia/Manila"));   // UTC+8
+        Analytics.Result manila = Analytics.compute(events, NOW, 7, ZoneId.of("Asia/Manila"), 2);   // UTC+8
         assertEquals(100.0, manila.hourly().get(17).occupancyPct());
         assertEquals(Integer.valueOf(17), manila.summary().peakHour());
     }
@@ -83,7 +83,7 @@ class AnalyticsTest {
                 ev(1, true,  "2026-11-01T01:00:00Z"),
                 ev(1, false, "2026-11-01T02:00:00Z"),     // far outside a 1-day window
                 ev(1, true,  "2026-11-15T06:00:00Z"));
-        Analytics.Result r = Analytics.compute(events, NOW, 1, UTC);
+        Analytics.Result r = Analytics.compute(events, NOW, 1, UTC, 2);
         assertEquals(1, r.slots().get(0).arrivals());
         assertEquals(6 * 3600, r.slots().get(0).occupiedSeconds());
         assertEquals(0, r.slots().get(0).completedStays());       // the old stay ended before the window

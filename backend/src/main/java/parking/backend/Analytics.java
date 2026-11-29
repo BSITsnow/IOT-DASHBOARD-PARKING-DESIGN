@@ -52,10 +52,14 @@ public final class Analytics {
         boolean occupiedNow;
     }
 
-    public static Result compute(List<Ev> events, Instant now, int days, ZoneId zone) {
+    public static Result compute(List<Ev> events, Instant now, int days, ZoneId zone, int totalSlots) {
         if (events.isEmpty()) {
-            Summary s = new Summary(days, null, now.toString(), 0, 0, 0, 0, 0, 0, 0, null, null);
-            return new Result(s, List.of(), emptyHours(), List.of());
+            Summary s = new Summary(days, null, now.toString(), 0, totalSlots, 0, 0, 0, 0, 0, null, null);
+            List<SlotStats> emptySlots = new ArrayList<>();
+            for (int i = 1; i <= totalSlots; i++) {
+                emptySlots.add(new SlotStats("P" + i, 0, 0, 0, 0, 0, 0, false));
+            }
+            return new Result(s, emptySlots, emptyHours(), List.of());
         }
 
         List<Ev> sorted = new ArrayList<>(events);
