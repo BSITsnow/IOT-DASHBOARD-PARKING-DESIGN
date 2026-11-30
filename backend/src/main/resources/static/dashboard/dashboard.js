@@ -247,7 +247,7 @@ function renderMap() {
   ctx.fillText('Exit', tx(exitX) - ts(30), ty(exitY) + ts(14));
 }
 
-function drawCar(ctx, slot, x, y, w, h, scale) {
+function drawCar(ctx, slot, x, y, w, h, ts) {
   const cx = x + w / 2;
   const carW = ts(48);
   const carH = ts(50);
