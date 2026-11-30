@@ -11,6 +11,9 @@ rem The port the Spring Boot backend listens on, and the dashboard and checks be
 set "ADMIN_URL=http://localhost:%PORT%/admin/index.html"
 rem The admin page address, also used to test whether the backend is ready
 
+set "DASHBOARD_URL=http://localhost:%PORT%/dashboard/index.html"
+rem The web dashboard address (lot map + route to nearest vacant)
+
 rem ---- Find the project root ----
 set "ROOT=%~dp0"
 rem %~dp0 is the folder this .bat file lives in, it ends with a backslash
@@ -84,15 +87,33 @@ rem Tell the user what is happening
 start "Parking Dashboard" /d "%ROOT%" cmd /k mvn javafx:run -Djavafx.args=--server=http://localhost:%PORT%/api/frame
 rem Open a new window named Parking Dashboard, in the project root, running the dashboard, --server makes it read frames from the backend
 
-rem ---- Step 4: open the admin page ----
-echo Opening admin page...
-rem Tell the user what is happening
+rem ---- Step 4: show the address for phones and other laptops ----
+echo.
+rem Print an empty line
 
-start "" "%ADMIN_URL%"
-rem Open the admin page in the default browser, the empty "" is the required window title slot for start
+echo Open this on a phone or laptop connected to the same network, use the line that matches your network range:
+rem Explain the list below
 
-exit
-rem Close this launcher window, the backend and dashboard windows stay open
+for /f "tokens=2 delims=:" %%A in ('ipconfig ^| findstr /C:"IPv4"') do for /f "tokens=*" %%B in ("%%A") do echo     http://%%B:%PORT%/admin/index.html
+rem ipconfig lists the adapters, findstr keeps the IPv4 lines, the first for takes the text after the colon, the second for removes the leading spaces, then the admin page address is printed
+
+for /f "tokens=2 delims=:" %%A in ('ipconfig ^| findstr /C:"IPv4"') do for /f "tokens=*" %%B in ("%%A") do echo     http://%%B:%PORT%/dashboard/index.html
+rem ipconfig lists the adapters, findstr keeps the IPv4 lines, the first for takes the text after the colon, the second for removes the leading spaces, then the web dashboard address is printed
+
+echo.
+rem Print an empty line
+
+echo The backend keeps running in the Parking Backend window, close that window or press Ctrl+C in it to stop it.
+rem Tell the user how to stop it
+
+echo The dashboard keeps running in the Parking Dashboard window.
+rem Tell the user about the dashboard window
+
+pause
+rem Keep this window open until a key is pressed, so the addresses can be read
+
+exit /b 0
+rem End successfully
 
 :failed
 rem Label, reached only when the backend did not answer in time

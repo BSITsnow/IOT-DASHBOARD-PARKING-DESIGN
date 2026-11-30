@@ -34,7 +34,8 @@ public class AuthFilter implements Filter {
     private static final Set<String> PUBLIC_PATHS = Set.of(
             "/", "/index.html", "/login.html", "/favicon.ico", "/error",
             "/api/auth/login", "/api/auth/register", "/api/auth/logout", "/api/auth/me",
-            "/api/frame");                       // the ESP32/Arduino posts here, the JavaFX app polls here
+            "/api/frame", "/api/layout", "/api/client/status",
+            "/dashboard", "/dashboard/index.html");       // web dashboard (lot map + route)
 
     private final AppUserRepository users;
 
@@ -57,7 +58,7 @@ public class AuthFilter implements Filter {
         AppUser user = currentUser(request);
         if (user != null) request.setAttribute(USER_ATTR, user);
 
-        if (PUBLIC_PATHS.contains(path) || path.startsWith("/assets/")) {
+        if (PUBLIC_PATHS.contains(path) || path.startsWith("/assets/") || path.startsWith("/dashboard/")) {
             chain.doFilter(req, res);
             return;
         }

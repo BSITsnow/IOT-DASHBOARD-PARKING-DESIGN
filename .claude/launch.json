@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "parking-dashboard",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8090"],
+      "port": 8090,
+      "cwd": "C:\\dev\\Smart-Parking-System\\IOT-DASHBOARD-PARKING-DESIGN\\backend\\src\\main\\resources\\static\\dashboard"
+    }
+  ]
+}

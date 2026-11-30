@@ -1,5 +1,7 @@
 package parking.backend;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 
@@ -14,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import parking.LotLayout;
+
 @RestController
 @RequestMapping("/api")
 public class FrameController {
@@ -21,16 +25,18 @@ public class FrameController {
     private final SlotEventRepository repository;
     private final ParkingSessionRepository sessionRepository;
     private final int totalSlots;
+    private final LotLayout layout;
     private volatile String latestFrame = "";
     private volatile long updatedAtMillis = 0;
     private boolean[] previous = null;
 
     public FrameController(SlotEventRepository repository,
                            ParkingSessionRepository sessionRepository,
-                           @Value("${parking.total-slots:2}") int totalSlots) {
+                           @Value("${parking.total-slots:2}") int totalSlots) throws IOException {
         this.repository = repository;
         this.sessionRepository = sessionRepository;
         this.totalSlots = totalSlots;
+        this.layout = LotLayout.load(null);
     }
 
     @PostMapping(value = "/frame", consumes = MediaType.TEXT_PLAIN_VALUE)
@@ -85,6 +91,11 @@ public class FrameController {
     public List<SlotEvent> events(@RequestParam(defaultValue = "50") int limit) {
         int size = Math.min(Math.max(limit, 1), 500);
         return repository.findAllByOrderByRecordedAtDesc(PageRequest.of(0, size));
+    }
+
+    @GetMapping("/layout")
+    public LotLayout layout() {
+        return layout;
     }
 
     public static boolean[] parse(String text) {                    // converts "S:1,0" into {true, false}
