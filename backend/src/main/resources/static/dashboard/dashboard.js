@@ -217,7 +217,7 @@ function renderMap() {
 
     // Slot label
     const fontSize = Math.max(ts(14), 12);
-    ctx.font = `bold ${fontSize}px var(--font-ui)`;
+    ctx.font = `bold ${fontSize}px 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -235,7 +235,7 @@ function renderMap() {
 
   // Entrance/Exit labels
   const labelFontSize = Math.max(ts(11), 10);
-  ctx.font = `bold ${labelFontSize}px var(--font-ui)`;
+  ctx.font = `bold ${labelFontSize}px 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center';
 
