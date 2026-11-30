@@ -212,7 +212,7 @@ function renderMap() {
 
     // Car icon if occupied
     if (occupied) {
-      drawCar(ctx, slot, x, y, w, h, scale);
+      drawCar(ctx, slot, x, y, w, h, ts);
     }
 
     // Slot label
